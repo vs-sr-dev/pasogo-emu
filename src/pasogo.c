@@ -1,5 +1,6 @@
 /* pasogo-emu - the machine (see pasogo.h; the register semantics are Vadem's VG230 General
  * Description, what the PasoGo makes of them its cartridges' BIOS: docs/HARDWARE.md) */
+#include <math.h>
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
@@ -245,13 +246,29 @@ void pasogo_rtc_advance(pasogo *p, uint64_t s)
 }
 
 /* ---- time ---- */
+/* the buzzer's tone: a square wave as a band-limited sum (its odd harmonics below half the
+ * sample rate, so that none folds back as a note of its own), switched with 1 ms ramps */
 static void audio_sample(pasogo *p)
 {
-	int16_t v = 0;
 	/* GPIO3, programmed as an output (index 32 bits 7-6 = 10), drives the buzzer */
-	if ((p->vg[0x33] & 8) && (p->vg[0x32] & 0xC0) == 0x80) {
-		p->buzz_phase += (uint32_t)((uint64_t)BUZZER_HZ * 0x100000000ull / AUDIO_HZ);
-		v = (p->buzz_phase & 0x80000000u) ? 6000 : -6000;
+	int on = (p->vg[0x33] & 8) && (p->vg[0x32] & 0xC0) == 0x80;
+	if (p->test_beep) {
+		p->test_beep--;
+		on = 1;
+	}
+	const float ramp = 1000.0f / AUDIO_HZ;
+	if (on)
+		p->buzz_level = p->buzz_level + ramp > 1.0f ? 1.0f : p->buzz_level + ramp;
+	else
+		p->buzz_level = p->buzz_level - ramp < 0.0f ? 0.0f : p->buzz_level - ramp;
+	int16_t v = 0;
+	if (p->buzz_level > 0.0f) {
+		p->buzz_phase += (uint32_t)((uint64_t)p->buzzer_hz * 0x100000000ull / AUDIO_HZ);
+		const float ph = (float)p->buzz_phase * (6.2831853f / 4294967296.0f);
+		float x = 0.0f;
+		for (uint32_t k = 1; k * p->buzzer_hz < AUDIO_HZ / 2; k += 2)
+			x += sinf(ph * (float)k) / (float)k;
+		v = (int16_t)(x * p->buzz_level * 6000.0f);
 	}
 	if (p->audio_n < (int)(sizeof p->audio / sizeof p->audio[0]))
 		p->audio[p->audio_n++] = v;
@@ -613,6 +630,8 @@ const char *pasogo_load(pasogo *p, const uint8_t *rom, uint32_t size)
 	p->rom_size = n;
 	p->rom_crc = crc32_update(0, rom, size);
 	p->has_sram = cart_has_sram(p->rom_crc);
+	if (!p->buzzer_hz)
+		p->buzzer_hz = BUZZER_HZ;
 	memset(p->sram, 0, sizeof p->sram);
 	p->sram_dirty = 0;
 	return 0;

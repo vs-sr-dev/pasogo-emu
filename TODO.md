@@ -2,10 +2,11 @@
 
 ## Next
 
-- Play each cartridge through by hand in the window: a problem solved in Tsuyoku Naru Tesuji
-  (and its score kept in the SRAM), a record replayed in Igo Meikyokushuu, a game recorded and
-  resumed in Denshi Goban.
-- The buzzer: its pitch (2.4 kHz is a guess) and what GPIO2 (index 33 bit 2) drives.
+- Play each cartridge through by hand in the window: Tsuyoku Naru Tesuji's score kept in the
+  SRAM after a problem solved (problem 1's answer is accepted, checked headless), a record
+  replayed in Igo Meikyokushuu, a game recorded and resumed in Denshi Goban.
+- What GPIO2 (index 33 bit 2) drives. (The buzzer's pitch: A#7 by ear from a recording; a
+  measurement would settle it.)
 - The power switch: what the BIOS reads for it (PMU supply bits, index C1) and what a program
   does when it goes off; the PMU's OFF and SUSPEND commands (logged, never seen yet).
 - KOEI-OS: its `INT 21h` functions, written down (for homebrew).

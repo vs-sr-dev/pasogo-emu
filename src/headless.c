@@ -3,6 +3,7 @@
  *   pasogo-cli CART.ic4|CART.zip [--frames N] [--png OUT.png] [--log FILE] [--io]
  *              [--trace FILE] [--trace-from FRAME] [--trace-max N] [--ram FILE]
  *              [--keys FRAME:MASK ...] [--shots EVERY PREFIX] [--sram on|off]
+ *              [--wav FILE]
  *
  * --keys: from that frame on, the buttons held (pasogo.h's KEY_ bits: 1 up, 2 down, 4 left,
  * 8 right, 16 A, 32 B); --shots: a PNG every EVERY frames, as PREFIX_FRAME.png */
@@ -78,6 +79,7 @@ int main(int argc, char **argv)
 	long frames = 60, trace_from = 0, trace_max = 2000000, shots = 0;
 	const char *shotp = NULL;
 	int sram = -1;
+	const char *wavp = NULL;
 	int io = 0;
 	long key_at[64], key_mask[64];
 	int nkeys = 0;
@@ -91,6 +93,7 @@ int main(int argc, char **argv)
 		else if (!strcmp(a, "--trace-from") && k + 1 < argc) trace_from = atol(argv[++k]);
 		else if (!strcmp(a, "--trace-max") && k + 1 < argc) trace_max = atol(argv[++k]);
 		else if (!strcmp(a, "--ram") && k + 1 < argc) ramp = argv[++k];
+		else if (!strcmp(a, "--wav") && k + 1 < argc) wavp = argv[++k];
 		else if (!strcmp(a, "--sram") && k + 1 < argc) sram = !strcmp(argv[++k], "on");
 		else if (!strcmp(a, "--shots") && k + 2 < argc) {
 			shots = atol(argv[++k]);
@@ -132,12 +135,20 @@ int main(int argc, char **argv)
 	s_trace_max = trace_max;
 
 	long beep_frames = 0;
+	FILE *wav = wavp ? fopen(wavp, "wb") : NULL;
+	uint32_t wav_n = 0;
+	if (wav)
+		fwrite((uint8_t[44]){ 0 }, 1, 44, wav);   /* the header, written at the end */
 	for (long f = 0; f < frames; f++) {
 		for (int k = 0; k < nkeys; k++)
 			if (key_at[k] == f)
 				s_p.keys = (int)key_mask[k];
 		s_p.trace = tf && f >= trace_from && s_traced < trace_max ? trace_hook : NULL;
 		pasogo_frame(&s_p);
+		if (wav) {
+			fwrite(s_p.audio, 2, (size_t)s_p.audio_n, wav);
+			wav_n += (uint32_t)s_p.audio_n;
+		}
 		for (int k = 0; k < s_p.audio_n; k++)
 			if (s_p.audio[k]) {
 				beep_frames++;
@@ -164,5 +175,13 @@ int main(int argc, char **argv)
 	}
 	if (tf)
 		fclose(tf);
+	if (wav) {
+		/* RIFF, mono, 16 bits, AUDIO_HZ */
+		uint32_t h[11] = { 0x46464952u, 36 + wav_n * 2, 0x45564157u, 0x20746D66u, 16, 0x00010001u,
+			AUDIO_HZ, AUDIO_HZ * 2, 0x00100002u, 0x61746164u, wav_n * 2 };
+		fseek(wav, 0, SEEK_SET);
+		fwrite(h, 4, 11, wav);
+		fclose(wav);
+	}
 	return 0;
 }

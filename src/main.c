@@ -1,7 +1,8 @@
 /* pasogo-emu - the window: the picture, the buzzer, the buttons from the keyboard or a game
  * controller, the cartridge's SRAM and the console's clock kept in files
  *
- *   pasogo-emu [CART.ic4 | CARTS.zip] [--scale N]     or drop one on the window; --version
+ *   pasogo-emu [CART.ic4 | CARTS.zip] [--scale N] [--buzzer HZ]   or drop one on the window;
+ *   --version
  *
  * A zip may hold several cartridges: PageUp / PageDown go through them. The SRAM (on the
  * cartridges that have it) is kept as NAME.sav beside the cartridge (beside the zip for one in
@@ -9,8 +10,10 @@
  * the program, moved on by the time the program was not running.
  *
  * Keys: arrows = the pad; Z or Enter = A (confirm); X, Backspace or Esc = B (cancel);
- * F2 reset (power off and on), P pause, F11 full screen, F12 a screenshot (PNG). */
+ * F2 reset (power off and on), P pause, F11 full screen, F12 a screenshot (PNG);
+ * F5 / F6 the buzzer a semitone lower / higher, F7 a beep to hear it (its pitch is a guess). */
 #include <stdio.h>
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -111,7 +114,11 @@ static const char *base_name(const char *path)
 
 static void set_title(const char *extra)
 {
-	char t[1200];
+	char t[1600], x[300];
+	if (s_p.buzzer_hz != BUZZER_HZ) {
+		snprintf(x, sizeof x, "%s [buzzer %u Hz]", extra, (unsigned)s_p.buzzer_hz);
+		extra = x;
+	}
 	if (!s_loaded)
 		snprintf(t, sizeof t, "pasogo-emu - drop a PasoGo cartridge (or a zip of them) here");
 	else if (s_zn > 1)
@@ -264,6 +271,8 @@ int main(int argc, char **argv)
 		}
 		if (!strcmp(argv[i], "--scale") && i + 1 < argc)
 			scale = atoi(argv[++i]);
+		else if (!strcmp(argv[i], "--buzzer") && i + 1 < argc)
+			s_p.buzzer_hz = (uint32_t)atoi(argv[++i]);
 		else
 			rom = argv[i];
 	}
@@ -331,6 +340,20 @@ int main(int argc, char **argv)
 						sram_save();
 						pasogo_reset(&s_p);
 					}
+					break;
+				case SDLK_F5:
+				case SDLK_F6: {
+					double hz = s_p.buzzer_hz ? s_p.buzzer_hz : BUZZER_HZ;
+					hz *= pow(2.0, (e.key.keysym.sym == SDLK_F6 ? 1 : -1) / 12.0);
+					if (hz >= 200 && hz <= 12000)
+						s_p.buzzer_hz = (uint32_t)(hz + 0.5);
+					s_p.test_beep = AUDIO_HZ * 7 / 100;
+					printf("buzzer: %u Hz\n", (unsigned)s_p.buzzer_hz);
+					set_title(paused ? " (paused)" : "");
+					break;
+				}
+				case SDLK_F7:
+					s_p.test_beep = AUDIO_HZ * 7 / 100;   /* the BIOS's start-up beep: 70 ms */
 					break;
 				case SDLK_p:
 					paused = !paused;

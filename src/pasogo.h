@@ -18,7 +18,7 @@
 #define SCREEN_W    320
 #define SCREEN_H    240
 #define AUDIO_HZ    44100
-#define BUZZER_HZ   2400                /* a guess: the buzzer has its own oscillator */
+#define BUZZER_HZ   3729                /* A#7: by ear, from a recording (docs/HARDWARE.md) */
 
 /* the buttons, as bits of pasogo.keys (1: down) */
 enum {
@@ -88,6 +88,9 @@ typedef struct pasogo
 	int audio_n;
 	uint32_t audio_frac;
 	uint32_t buzz_phase;
+	float buzz_level;            /* 0 silent .. 1 on, ramped */
+	uint32_t buzzer_hz;          /* the buzzer's own oscillator */
+	uint32_t test_beep;          /* samples of a beep not asked for by the program (tuning) */
 
 	int keys;
 	int powered_off;             /* the PMU was told OFF or SUSPEND */

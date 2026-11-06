@@ -149,7 +149,13 @@ pictures is dithering. The frame rate is MAME's measurement of the real console'
 
 GPIO3 (index 33 bit 3) switches it; nothing else makes sound (the PC speaker path, port 61 and
 the 8254's channel 2, is not used). A pin that is only on or off makes a buzzer with its own
-oscillator. **Open**: its pitch; pasogo-emu plays 2.4 kHz.
+oscillator: one pitch. At start-up the program sounds it once for about 86 ms (six frames).
+
+Its pitch, **by ear**: A#7 (3729 Hz), matched against a recording of a real console starting up
+(compared in the emulator an octave apart; the octave that sounded right is the high one). Not
+measured. pasogo-emu plays it as a square wave limited to the harmonics below half the sample
+rate (a plain square at this pitch folds its high harmonics back as out-of-tune notes) with 1 ms
+ramps.
 
 ## KOEI-OS
 
@@ -159,7 +165,7 @@ uses the BIOS directly).
 
 ## Open
 
-- The buzzer's pitch, and what GPIO2 drives.
+- What GPIO2 drives; the buzzer's pitch measured rather than heard.
 - The V30HL's real cycle counts on this bus (DRAM refresh, video fetches): pasogo-emu uses the
   uPD70116's table with no waits, which puts a menu's drawing at about a second.
 - The power switch: how the BIOS sees it (the PMU's inputs) and what happens on power-off;

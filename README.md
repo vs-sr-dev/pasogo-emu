@@ -52,7 +52,9 @@ and its CMOS RAM as `pasogo.rtc` beside the program.
 | A (○, confirm) | Z, Enter | A |
 | B (×, cancel) | X, Backspace, Esc | B |
 
-F2 resets (power off and on), P pauses, F11 is full screen, F12 saves a screenshot.
+F2 resets (power off and on), P pauses, F11 is full screen, F12 saves a screenshot. F5 and F6 move
+the buzzer a semitone down or up (`--buzzer HZ` sets it; A#7, 3729 Hz, is the default, matched
+by ear to a real console), F7 plays a beep to compare.
 
 ## The headless runner
 
