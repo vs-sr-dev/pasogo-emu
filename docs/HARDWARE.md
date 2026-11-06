@@ -95,7 +95,7 @@ A cut-down PC BIOS. Its services, as the cartridges use them:
 | 11, 12 | equipment, memory size |
 | 13 | the disks. AH=06 read, AH=07 write (drive 1 only), AH=98 the size in 1 KB sectors: drive 0 is the cartridge ROM (1024 sectors), drive 1 the SRAM (32). It pages them in through the window at E0000 |
 | 14 | the serial port (none on the PasoGo) |
-| 15 | AH=7D: the PMU supply bits; AH=7E: the buzzer (AL 0 off, 1 on, 2 on for CX ms); AH=86: wait CX:DX µs; AH=50 |
+| 15 | AH=7D: the PMU supply bits; AH=7E: the buzzer (AL 0 off, 1 on, 2 on for CX ms); AH=86: wait CX:DX µs; AH=50 (not looked into) |
 | 16 | the keypad as a keyboard: AH=00 waits (with a 60 s time-out), 01 peeks, 02 the raw buttons, and repeat settings |
 | 1A | the time of day, from the RTC |
 

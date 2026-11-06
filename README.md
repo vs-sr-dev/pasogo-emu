@@ -16,16 +16,24 @@ First session (2026-11-06):
 - The NEC V30 (with NEC's own instructions) and the VG230 (memory mapping, 8259, 8254, the
   keypad scanner, the LCD controller, the RTC and its CMOS RAM, the power manager's registers,
   the buzzer) are written for this project, in C.
-- The three cartridges dumped so far reach their menus and play: Tsuyoku Naru Tesuji's problems,
-  Igo Meikyokushuu's game records, Denshi Goban's board (with its records in the SRAM).
+- The three cartridges dumped so far reach their menus and play: Tsuyoku Naru Tesuji's problems
+  (a right answer is taken, a wrong one turned down), Igo Meikyokushuu's game records, Denshi
+  Goban's board (its records kept in the SRAM across runs).
 - A window with the buzzer, the keyboard and game controllers; the SRAM kept beside the
-  cartridge, the console's clock across runs.
+  cartridge, the console's clock across runs. The buzzer's pitch is matched by ear to a
+  recording of a real console.
 
 ## Bring your own dumps
 
 This repository contains no cartridge data and never will. A PasoGo dump is the mask ROM as it
 is (512 KB or 1 MB, the `ks-10xx.ic4` of the MAME software list), alone or in a zip. No BIOS is
 needed: the cartridge has it.
+
+## Release
+
+Windows builds are on the [Releases](https://github.com/vs-sr-dev/pasogo-emu/releases) page.
+`tools/package_release.sh` makes them: `dist/pasogo-emu-<version>-win64.zip` (a clean Release
+build, `pasogo-emu.exe`, `pasogo-cli.exe`, SDL2.dll, the README and the licences).
 
 ## Build
 
@@ -43,8 +51,9 @@ Without SDL2 only the headless runner, `pasogo-cli`, is built.
 
 `build/pasogo-emu CART.ic4`, or drop a cartridge on its window. A zip of cartridges works too:
 the first is loaded, PageUp and PageDown go through the others. `--scale N` sets the window size.
-The SRAM is kept as `CART.sav` beside the cartridge (beside the zip, for one in a zip); the clock
-and its CMOS RAM as `pasogo.rtc` beside the program.
+On the cartridges that have it, the SRAM is kept as `NAME.sav` beside the cartridge, NAME being
+the cartridge file's name (for one in a zip: the file's inside the zip, as `ks-1009.sav`, beside
+the zip). The console's clock and its CMOS RAM are kept as `pasogo.rtc` beside the program.
 
 | PasoGo | Keyboard | Controller |
 |---|---|---|
@@ -61,11 +70,12 @@ by ear to a real console), F7 plays a beep to compare.
 ```
 pasogo-cli CART [--frames N] [--png OUT.png] [--shots EVERY PREFIX] [--keys FRAME:MASK ...]
                 [--log FILE] [--io] [--trace FILE] [--trace-from FRAME] [--ram FILE] [--sram on|off]
+                [--wav FILE]
 ```
 
 It runs a cartridge for N frames with scripted buttons (`tools/script.py` writes the `--keys`),
 and keeps pictures, a log of anything the emulator does not know (`--io`: every port access), an
-instruction trace or the RAM. `tools/vram.py` draws the display memory from a RAM dump.
+instruction trace, the RAM or the sound. `tools/vram.py` draws the display memory from a RAM dump.
 
 ## Licence
 

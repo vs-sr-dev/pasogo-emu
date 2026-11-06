@@ -35,6 +35,11 @@ if(PSG_SDL)
     target_link_directories(pasogo-emu PRIVATE ${SDL2_LIBRARY_DIRS})
     target_link_libraries(pasogo-emu PRIVATE SDL2)
     if(WIN32)
+      enable_language(RC)
+      # icon (res/pasogo-emu.ico, made by tools/mkicon.py) and version information
+      set(PSG_ICON "${CMAKE_SOURCE_DIR}/res/pasogo-emu.ico")
+      configure_file(res/pasogo-emu.rc.in "${CMAKE_BINARY_DIR}/pasogo-emu.rc" @ONLY)
+      target_sources(pasogo-emu PRIVATE "${CMAKE_BINARY_DIR}/pasogo-emu.rc")
       set_target_properties(pasogo-emu PROPERTIES WIN32_EXECUTABLE TRUE)
       if(EXISTS "${SDL2_PREFIX}/bin/SDL2.dll")
         # so that the build folder runs with a double click
