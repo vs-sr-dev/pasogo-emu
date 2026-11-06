@@ -1,0 +1,167 @@
+# The PasoGo, as worked out
+
+What pasogo-emu knows about the Koei PasoGo (1996) and where each piece comes from: the
+cartridges' own code (their BIOS, KOEI-OS and programs, read with a disassembler and watched
+running), Vadem's *VG230 General Description* (the register manual of the chip the console is
+built on), and the PCB notes gathered in MAME's `pasogo` driver. Things not settled are marked
+**open**.
+
+## The console
+
+| Part | What it is |
+|---|---|
+| SoC | Vadem VG230 "single-chip PC platform": a NEC V30HL (uPD70116, an 8086 with the 80186's additions and NEC's own), PC/XT logic (8259, 8254, 8237, PPI), a CGA-compatible LCD controller, memory mapping, a keyboard scanner, an RTC with 64 bytes of CMOS RAM, a power manager |
+| Clock | X1, 32.22 MHz (CPUOSC). The CPU runs at a fraction of it set by the BIOS (below) |
+| RAM | 1 MB of DRAM (two HM514800, 512K x 8, as one 16-bit bank) |
+| Screen | a 320x240 monochrome LCD (blue pixels), 69.9 Hz |
+| Input | a d-pad and two buttons (A = ○, confirm; B = ×, cancel), a power switch |
+| Sound | a buzzer on a GPIO pin |
+| Cartridge | a 16-bit mask ROM (4 or 8 Mbit); on some, 32 KB of SRAM with a coin cell |
+
+## The cartridge
+
+There is no BIOS in the console: **every cartridge carries its own**, in its first 64 KB, which
+the VG230 maps at F0000-FFFFF.
+
+| Offset | Contents |
+|---|---|
+| 0x00000 | the interrupt vector table the BIOS copies to 0000:0000 |
+| 0x00400 | KOEI-OS ("KOEI-OS Ver 1.00"): a small DOS; the BIOS jumps to F040:0000, it copies itself to A000:0000 and starts the program `SHELL.SYS` names |
+| 0x0D000 | the BIOS: "KOEI VG230 BIOS Ver.1.02 07/16/96 Copyright (C) 1996 KOEI Co.,Ltd." (1.01, 02/15/96, on KS-1004) |
+| 0x0FFF0 | the reset vector (`JMP F000:D166`) and the BIOS date at 0xFFF5, as on a PC |
+| 0x10000 | the font (kanji and kana bitmaps), the same on every cartridge |
+| 0x24000 | a FAT12 table (media byte FB) |
+| 0x24800 | the root directory (128 entries) |
+| 0x25800 | the data, from cluster 2; clusters of 1 KB |
+
+The disk has no boot sector: KOEI-OS knows the layout. A chain ends with FFF or with F00 (both
+appear; F00 is not an end marker in DOS's FAT12, so a FAT tool will see broken chains); the
+files are contiguous anyway. `SHELL.SYS` is a text file naming the program (`GO.EXE`,
+`MEI_B.EXE`, `TESUJI.EXE`). The programs are DOS MZ executables.
+
+The cartridges seen so far:
+
+| Serial | Title | Size | BIOS | Program | SRAM |
+|---|---|---|---|---|---|
+| KS-1004 | Igo Meikyokushuu Dai-1-kan | 512 KB | 1.01 | MEI_B.EXE + GO_000-015.NEW (game records) | no |
+| KS-1009 | Denshi Goban | 1 MB | 1.02 | GO.EXE + PTN*.BIN, STRING.RES | yes (see below) |
+| KS-1010 | Tsuyoku Naru Tesuji Dai-1-kan | 512 KB | 1.02 | TESUJI.EXE + TESUJI_2.NEW (problems) | yes |
+
+The MAME software list also has KS-1001, KS-1002 and KS-1003; in the Internet Archive set this
+project started from, those three files are copies of KS-1009 and KS-1004 under other names (their
+CRCs are not the list's).
+
+**Denshi Goban and the SRAM.** The PCB notes in MAME's driver list KS-1009 among the cartridges
+with only a mask ROM. Its program says otherwise: it tests and initialises the SRAM through
+`INT 13h` drive 1 at start-up (`SRAMTEST`, then sector writes) and keeps its game records there;
+without it, it stops on 「棋譜が壊れています。棋譜を初期化中です。」 ("the records are broken;
+initialising them") and never gets further. With it, 「対局の再開・再現」 answers 「記録はありません」
+("no records") as it should. pasogo-emu gives KS-1009 the SRAM.
+
+## Memory
+
+| Address | What |
+|---|---|
+| 00000-7FFFF | DRAM, direct |
+| 80000-B7FFF, C0000-EFFFF | 26 windows of 16 KB, each set by a map register |
+| B8000-BFFFF | the CGA buffer: the top 32 KB of the DRAM (index 06 can move it) |
+| F0000-FFFFF | the BIOS: the cartridge's first 64 KB |
+
+The map registers are reached through port 6C (the window's address bits 19-14, shifted left by
+2: 80, 84 ... B4, C0 ... EC) and the data ports 6E (low) and 6F (high). The value:
+
+| Bits | Meaning |
+|---|---|
+| 15 | enable (a disabled window below A0000 is plain RAM) |
+| 14-12 | the device: 1 RAM, 2 ROM #0 (the cartridge's mask ROM), 3 ROM #1 (nothing), 4 PC Card A (the cartridge's SRAM), 5 PC Card B (nothing) |
+| 11-0 | the 16 KB page in that device (address bits 25-14) |
+
+Index 04 bit 7 enables mapping as a whole. The BIOS maps 80000-B7FFF to RAM pages 20-2D (so they
+read as plain RAM), leaves C0000-E7FFF empty, and maps E8000-EFFFF to RAM pages 3E-3F, the same
+RAM as the CGA buffer.
+
+The SRAM sits on the low byte lane of PC Card A: its byte n is at card address 2n (odd addresses
+read nothing). The BIOS reads it with `LODSW` / `STOSB` and writes it with `LODSB` / `STOSW`.
+
+## The BIOS
+
+A cut-down PC BIOS. Its services, as the cartridges use them:
+
+| Interrupt | What |
+|---|---|
+| 08 (IRQ0) | the 18.2 Hz tick: the time of day at 0040:006C, and the keypad scan (below) |
+| 0A (IRQ2) | the RTC: reads and clears its status |
+| 10 | video |
+| 11, 12 | equipment, memory size |
+| 13 | the disks. AH=06 read, AH=07 write (drive 1 only), AH=98 the size in 1 KB sectors: drive 0 is the cartridge ROM (1024 sectors), drive 1 the SRAM (32). It pages them in through the window at E0000 |
+| 14 | the serial port (none on the PasoGo) |
+| 15 | AH=7D: the PMU supply bits; AH=7E: the buzzer (AL 0 off, 1 on, 2 on for CX ms); AH=86: wait CX:DX µs; AH=50 |
+| 16 | the keypad as a keyboard: AH=00 waits (with a 60 s time-out), 01 peeks, 02 the raw buttons, and repeat settings |
+| 1A | the time of day, from the RTC |
+
+Its waits count the BIOS time base (index 30/31, 1.19 MHz: 1190 counts a millisecond) and slow
+the CPU to CPUOSC/8 while they wait.
+
+## The VG230's registers as the PasoGo uses them
+
+Ports 26 (index) and 27 (data); the BIOS writes most of them from a table at F000:D098.
+
+| Index | Register | The PasoGo |
+|---|---|---|
+| 01 | bus cycle mode: CPUCLK divisor (bits 7-5: /2 /3 /4 /6 /8) | 4B: **CPUOSC/4, 8.05 MHz**; 8B (/8) during BIOS waits |
+| 02, 03 | wait states | 00: none |
+| 04 | memory control: mapping enable, the RAM type | 87 |
+| 06 | where the LCD fetches from | 00: the top 32 KB of RAM |
+| 07 | LCD controller enable (bit 7 = off) | 00 |
+| 09, 0A | keyboard scan lines, return lines | the BIOS drives scan line 0 and reads RET0-5 (below) |
+| 30, 31 | the BIOS time base: a 16-bit up-counter at 1.19 MHz | read by every wait |
+| 32, 33 | GPIO mode, GPIO data | 32 = A3 (GPIO2 and GPIO3 outputs); 33 bit 3 is the buzzer, bit 2 is set at start-up (**open**: what it drives) |
+| 38 | top of memory | 2E |
+| 70-74 | RTC: seconds, minutes, hours (binary), a 12-bit day count | the clock |
+| 75-78, 79, 7A | RTC alarm, mode (bit 0 1 Hz interrupt, bit 1 alarm, bit 5 hold), status (bit 7 valid; bits 0-1 cleared by writing 1) | IRQ2 |
+| 80-BF | 64 bytes of CMOS RAM on the RTC's battery | |
+| C0-DB | the power manager | C1 is read in every wait loop (bit 1: low battery) |
+
+### The keypad
+
+Scan line 0 (index 09 bit 0), return lines RET0-5 (index 0A, 0 = pressed). At every tick the
+BIOS turns a newly pressed button into a keyboard code (with typematic repeat on the pad):
+
+| RET | Button | Code |
+|---|---|---|
+| 0 | A (○) | 1C0D (Enter) |
+| 1 | B (×) | 011B (Esc) |
+| 2 | Up | 4800 |
+| 3 | Down | 5000 |
+| 4 | Right | 4D00 |
+| 5 | Left | 4B00 |
+
+### The screen
+
+The programs set the CGA controller to the AT&T 640x400 mode (3D8 = 3A, 3DE = 01): four banks of
+8 KB, line *y* at `(y & 3) * 0x2000 + (y >> 2) * 80`. The panel (CRTC index CA = 25: 320x240) is a
+window on it, from the Window Start address (CRTC C0/C1, 0 here): the left 40 bytes of each of the
+first 240 lines, one bit a pixel, 1 = ink. CRTC C2 bit 0 reverses the whole panel. Grey in the
+pictures is dithering. The frame rate is MAME's measurement of the real console's VSync: 69.92 Hz
+(HSync 16.78 kHz, 240 lines).
+
+### The buzzer
+
+GPIO3 (index 33 bit 3) switches it; nothing else makes sound (the PC speaker path, port 61 and
+the 8254's channel 2, is not used). A pin that is only on or off makes a buzzer with its own
+oscillator. **Open**: its pitch; pasogo-emu plays 2.4 kHz.
+
+## KOEI-OS
+
+Enough DOS for one program: the FAT12 disk on drive A, `INT 21h`, MZ loading. **Open**: which
+`INT 21h` functions it has, and whether a program can reach drive 1 through it (Denshi Goban
+uses the BIOS directly).
+
+## Open
+
+- The buzzer's pitch, and what GPIO2 drives.
+- The V30HL's real cycle counts on this bus (DRAM refresh, video fetches): pasogo-emu uses the
+  uPD70116's table with no waits, which puts a menu's drawing at about a second.
+- The power switch: how the BIOS sees it (the PMU's inputs) and what happens on power-off;
+  nothing seen so far asks the PMU for OFF or SUSPEND.
+- KS-1001 (Taikyoku-kun I), KS-1002 and KS-1003 (Tanoshii Tsumego 1 and 2): real dumps.

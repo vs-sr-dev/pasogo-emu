@@ -1,0 +1,12 @@
+# no cartridge data, ever (BYOA)
+*.zip
+*.ic4
+*.bin
+*.rom
+*.sav
+*.rtc
+# build and work folders
+build/
+build-*/
+dist/
+runs/
