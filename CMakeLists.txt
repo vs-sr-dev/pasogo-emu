@@ -13,7 +13,7 @@ endif()
 add_compile_options(-Wall -Wextra -Wno-unused-parameter)
 
 # the machine
-add_library(psgcore STATIC src/v30.c src/pasogo.c src/png.c src/zip.c)
+add_library(psgcore STATIC src/v30.c src/pasogo.c src/goban.c src/png.c src/zip.c)
 target_compile_definitions(psgcore PUBLIC PSG_VERSION="${PSG_VERSION}")
 if(UNIX)
   target_link_libraries(psgcore PUBLIC m)

@@ -82,13 +82,6 @@ list where they can: KS-1004 has 15 game files, KS-1010's `TESUJI_2.NEW` is 100 
 The covers have a colour: blue for KS-1001 and KS-1009, green for the problems (KS-1002, KS-1003,
 KS-1010), red for the game records (KS-1004 to KS-1008), black for KS-1011.
 
-**Denshi Goban and Taikyoku-kun I** look like one program. On the boxes, Taikyoku-kun's game screen has
-Denshi Goban's layout and its title screen the same background and menu frame. Denshi Goban, a board
-for two people, carries 230 KB of pattern files (`PTN*.BIN`, January 1996), has at least one of them
-(`PTN6010.BIN`) whole in RAM during a game, and its `GO.EXE` (419 KB) has the messages of a computer
-player: 「ただいま考慮中です。」 ("thinking"), 「投了します。」 ("I resign"). **Open**: whether the player itself is
-still in there, and whether it can be made to play.
-
 **Which cartridges have the SRAM.** MAME's two notes disagree: the driver's lists KS-1001 and KS-1010 with
 SRAM and KS-1009 with only a mask ROM; the software list's, cartridge by cartridge, has it on KS-1001 and
 KS-1009 (a 62256, a 3 V cell and a reset chip) and not on KS-1010. The programs side with the second.
@@ -98,6 +91,41 @@ sector writes) and keeps its game records there; without it, it stops on
 With it, 「対局の再開・再現」 answers 「記録はありません」 ("no records") as it should. KS-1010's program has
 no `INT 13h` in it, never touched the SRAM in the runs made so far and runs the same without it.
 pasogo-emu still gives it to KS-1010, where it does nothing.
+
+### The computer player inside Denshi Goban
+
+Denshi Goban (KS-1009) was sold as a board for two people and for studying games. Its program has a
+**complete computer player that it never turns on**. Woken up, it answers every move, takes stones, and
+has played whole games against itself.
+
+How it was found: `GO.EXE` is 419 KB, the disk has 230 KB of pattern files (`PTN*.BIN`, January 1996), and
+among the messages are 「ただいま考慮中です。」 ("thinking"), 「ウーン」 ("hmm") and 「投了します。」 ("I resign").
+
+How it works (offsets in the `GO.EXE` file, which is at 0x25800 in the ROM):
+
+- The main loop (0x1B0C7) looks at whose turn it is and at two flags, "White is the computer" and "Black
+  is the computer". If the flag is set it calls the player (0x1CECE), which loads the pattern files it
+  needs one after the other and goes through some dozens of analysis modules (0x03000-0x17000).
+- The flags are copied from the game's record when a game starts or goes on (0x17FBB). The record comes from
+  the settings in the SRAM, whose first contents are the file `PROFILE`: at 0x06 and 0x1A the names (白,
+  黒), at 0x42 and 0x46 the flags for White and Black, both 0, at 0x58 the strength, 6.
+- The strength is in kyu: the names 6級 to 15級 are still in the program, as if for a menu. The routine that
+  picks the move (0x037D3) adds noise to the value of each candidate, up to 7 for 6 kyu and 63 for 12 to
+  15, more or less as the game goes on: 6 is meant to be the strongest. (Four games of 6 kyu
+  against 15 did not show it clearly.)
+- The same player is called for the automatic count at the end of a game, which may be why it was left in.
+
+pasogo-emu turns it on with F3, or `--computer white|black|both` and `--kyu 6-15`: three `MOV AX,ES:[...]`
+of the copy at 0x18006, 0x18016 and 0x18036 become `MOV AX,value`, in memory only. A move takes 6 to 7
+seconds at the emulated speed.
+
+**It is Taikyoku-kun I's program (KS-1001), or close kin.** The strengths, 6 to 15 kyu, and the handicaps, up
+to 9 stones, are those Koei's list gives for it. On the boxes, its game screen has the same layout and its
+title screen the same background and menu frame. And its name is on the disk: `SRAM.ORG` (11 February
+1996, seven months before `GO.EXE`), which nothing seems to use, is a developer's SRAM, with a game against
+「対局くん (6級)」, as the box shows the computer player. It loads: thirty saved games, the first
+one won by a 「こうえい たろう」 (Koei Taro). **Open**: whether the player is the same as in the cartridge
+sold; only a dump of KS-1001 can tell.
 
 ## Memory
 

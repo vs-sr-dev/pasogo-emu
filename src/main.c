@@ -3,6 +3,7 @@
  *
  *   pasogo-emu [CART.ic4 | CARTS.zip] [--scale N] [--buzzer HZ]   or drop one on the window;
  *   --version
+ *   --computer white|black|both [--kyu 6-15]: Denshi Goban's own computer player, turned on
  *
  * A zip may hold several cartridges: PageUp / PageDown go through them. The SRAM (on the
  * cartridges that have it) is kept as NAME.sav beside the cartridge (beside the zip for one in
@@ -12,6 +13,7 @@
  *
  * Keys: arrows = the pad; Z or Enter = A (confirm); X, Backspace or Esc = B (cancel);
  * F2 reset (power off and on), P pause, F11 full screen, F12 a screenshot (PNG);
+ * F3 Denshi Goban's computer player: White, Black, both, nobody (it starts again);
  * F5 / F6 the buzzer a semitone lower / higher, F7 a beep to hear it (its pitch is a guess). */
 #include <stdio.h>
 #include <math.h>
@@ -24,6 +26,7 @@
 
 #include <SDL2/SDL.h>
 
+#include "goban.h"
 #include "pasogo.h"
 #include "png.h"
 #include "zip.h"
@@ -36,6 +39,8 @@ static SDL_Renderer *s_ren;
 static SDL_Texture *s_tex;
 static SDL_AudioDeviceID s_adev;
 static SDL_GameController *s_pad;
+static int s_computer;                /* Denshi Goban: bit 0 White, bit 1 Black */
+static int s_kyu = KYU_BEST;
 static uint32_t s_paper[SCREEN_W * SCREEN_H];
 
 static uint8_t *read_file(const char *path, size_t *size)
@@ -118,7 +123,12 @@ static const char *base_name(const char *path)
 
 static void set_title(const char *extra)
 {
-	char t[1600], x[300];
+	char t[1600], x[500], y[400];
+	if (s_loaded && s_computer && goban_is(&s_p)) {
+		static const char *const who[4] = { "", "White", "Black", "both" };
+		snprintf(y, sizeof y, " [the computer plays %s, %d kyu]%s", who[s_computer], s_kyu, extra);
+		extra = y;
+	}
 	if (s_p.buzzer_hz != BUZZER_HZ) {
 		snprintf(x, sizeof x, "%s [buzzer %u Hz]", extra, (unsigned)s_p.buzzer_hz);
 		extra = x;
@@ -161,6 +171,7 @@ static int load_data(const uint8_t *data, size_t size, const char *name, const c
 			fclose(f);
 		}
 	}
+	goban_computer(&s_p, s_computer & 1, s_computer & 2, s_kyu);
 	pasogo_reset(&s_p);
 	s_loaded = 1;
 	set_title("");
@@ -277,6 +288,13 @@ int main(int argc, char **argv)
 			scale = atoi(argv[++i]);
 		else if (!strcmp(argv[i], "--buzzer") && i + 1 < argc)
 			s_p.buzzer_hz = (uint32_t)atoi(argv[++i]);
+		else if (!strcmp(argv[i], "--computer") && i + 1 < argc) {
+			const char *w = argv[++i];
+			s_computer = !strcmp(w, "white") ? 1 : !strcmp(w, "black") ? 2 : !strcmp(w, "both") ? 3 : 0;
+		} else if (!strcmp(argv[i], "--kyu") && i + 1 < argc) {
+			s_kyu = atoi(argv[++i]);
+			s_kyu = s_kyu < KYU_BEST ? KYU_BEST : s_kyu > KYU_WORST ? KYU_WORST : s_kyu;
+		}
 		else
 			rom = argv[i];
 	}
@@ -349,6 +367,15 @@ int main(int argc, char **argv)
 					if (s_loaded) {
 						sram_save();
 						pasogo_reset(&s_p);
+					}
+					break;
+				case SDLK_F3:
+					if (s_loaded && goban_is(&s_p)) {
+						sram_save();
+						s_computer = (s_computer + 1) & 3;
+						goban_computer(&s_p, s_computer & 1, s_computer & 2, s_kyu);
+						pasogo_reset(&s_p);
+						set_title(paused ? " (paused)" : "");
 					}
 					break;
 				case SDLK_F5:

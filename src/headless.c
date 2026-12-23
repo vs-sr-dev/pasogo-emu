@@ -3,7 +3,7 @@
  *   pasogo-cli CART.ic4|CART.zip [--frames N] [--png OUT.png] [--log FILE] [--io]
  *              [--trace FILE] [--trace-from FRAME] [--trace-max N] [--ram FILE]
  *              [--keys FRAME:MASK ...] [--shots EVERY PREFIX] [--sram on|off]
- *              [--wav FILE]
+ *              [--wav FILE] [--computer white|black|both] [--kyu 6-15]
  *
  * --keys: from that frame on, the buttons held (pasogo.h's KEY_ bits: 1 up, 2 down, 4 left,
  * 8 right, 16 A, 32 B); --shots: a PNG every EVERY frames, as PREFIX_FRAME.png */
@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "goban.h"
 #include "pasogo.h"
 #include "png.h"
 #include "zip.h"
@@ -80,7 +81,7 @@ int main(int argc, char **argv)
 	const char *shotp = NULL;
 	int sram = -1;
 	const char *wavp = NULL;
-	int io = 0;
+	int io = 0, computer = 0, kyu = KYU_BEST;
 	long key_at[64], key_mask[64];
 	int nkeys = 0;
 	for (int k = 1; k < argc; k++) {
@@ -95,6 +96,11 @@ int main(int argc, char **argv)
 		else if (!strcmp(a, "--ram") && k + 1 < argc) ramp = argv[++k];
 		else if (!strcmp(a, "--wav") && k + 1 < argc) wavp = argv[++k];
 		else if (!strcmp(a, "--sram") && k + 1 < argc) sram = !strcmp(argv[++k], "on");
+		else if (!strcmp(a, "--computer") && k + 1 < argc) {
+			a = argv[++k];
+			computer = !strcmp(a, "white") ? 1 : !strcmp(a, "black") ? 2 : !strcmp(a, "both") ? 3 : 0;
+		}
+		else if (!strcmp(a, "--kyu") && k + 1 < argc) kyu = atoi(argv[++k]);
 		else if (!strcmp(a, "--shots") && k + 2 < argc) {
 			shots = atol(argv[++k]);
 			shotp = argv[++k];
@@ -127,6 +133,8 @@ int main(int argc, char **argv)
 	}
 	if (sram >= 0)
 		s_p.has_sram = sram;
+	if (computer && !goban_computer(&s_p, computer & 1, computer & 2, kyu))
+		fprintf(stderr, "--computer: only for Denshi Goban (KS-1009)\n");
 	s_p.log = logp ? fopen(logp, "w") : stderr;
 	s_p.log_io = io;
 	pasogo_reset(&s_p);

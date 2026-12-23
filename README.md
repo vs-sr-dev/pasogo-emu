@@ -81,6 +81,10 @@ Linux, in `~/.local/share/pasogo-emu/` if the program's folder cannot be written
 | A (○, confirm) | Z, Enter | A |
 | B (×, cancel) | X, Backspace, Esc | B |
 
+F3, on Denshi Goban (KS-1009), turns on the computer player its program has and never uses: for White,
+for Black, for both, off again; each time the console starts again (`--computer white|black|both`;
+`--kyu 6` to `15`, 6 being meant as the strongest). [How it was found](docs/HARDWARE.md#the-computer-player-inside-denshi-goban).
+
 F2 resets (power off and on), P pauses, F11 is full screen, F12 saves a screenshot. F5 and F6 move
 the buzzer a semitone down or up (`--buzzer HZ` sets it; A#7, 3729 Hz, is the default, matched
 by ear to a real console), F7 plays a beep to compare.
@@ -95,7 +99,7 @@ of Koei's, so one that can be here. It builds with NASM.
 ```
 pasogo-cli CART [--frames N] [--png OUT.png] [--shots EVERY PREFIX] [--keys FRAME:MASK ...]
                 [--log FILE] [--io] [--trace FILE] [--trace-from FRAME] [--ram FILE] [--sram on|off]
-                [--wav FILE]
+                [--wav FILE] [--computer white|black|both] [--kyu 6-15]
 ```
 
 It runs a cartridge for N frames with scripted buttons (`tools/script.py` writes the `--keys`),
