@@ -81,6 +81,7 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+          skip-decompress: true      # the zip is the package
       - name: Checksums
         run: |
           cd dist
