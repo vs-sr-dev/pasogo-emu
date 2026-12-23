@@ -596,9 +596,8 @@ static void bad_op(void *bus, v30 *c, uint8_t op, uint8_t op2)
 
 /* ---- the machine ---- */
 /* the cartridges known to go without the SRAM (the others, an unknown one too: with it).
- * KS-1001 and KS-1010 have it on their boards; KS-1009 (Denshi Goban) keeps its game records
- * in it and stops at "the records are broken" without it, whatever its board was said to
- * carry (docs/HARDWARE.md) */
+ * KS-1009 (Denshi Goban) keeps its game records in it and stops at "the records are broken"
+ * without it; KS-1010 probably has none and does not look for it (docs/HARDWARE.md) */
 static int cart_has_sram(uint32_t crc)
 {
 	switch (crc) {

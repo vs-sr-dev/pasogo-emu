@@ -49,16 +49,18 @@ The cartridges seen so far:
 | Serial | Title | Size | BIOS | Program | SRAM |
 |---|---|---|---|---|---|
 | KS-1004 | Igo Meikyokushuu Dai-1-kan | 512 KB | 1.01 | MEI_B.EXE + GO_000-015.NEW (game records) | no |
-| KS-1009 | Denshi Goban | 1 MB | 1.02 | GO.EXE + PTN*.BIN, STRING.RES | yes (see below) |
-| KS-1010 | Tsuyoku Naru Tesuji Dai-1-kan | 512 KB | 1.02 | TESUJI.EXE + TESUJI_2.NEW (problems) | yes |
+| KS-1009 | Denshi Goban | 1 MB | 1.02 | GO.EXE + PTN*.BIN, STRING.RES | yes |
+| KS-1010 | Tsuyoku Naru Tesuji Dai-1-kan | 512 KB | 1.02 | TESUJI.EXE + TESUJI_2.NEW (problems) | probably not (see below) |
 
 The MAME software list also has KS-1001, KS-1002 and KS-1003; in the Internet Archive set this
 project started from, those three files are copies of KS-1009 and KS-1004 under other names (their
 CRCs are not the list's).
 
-**The catalogue.** The back of KS-1010's manual (1996) lists ten cartridges, developed by GAM
-(株式会社ジー・エー・エム) and sold by Koei; more were announced ("tesuji, joseki, great games"). Prices are
-before tax; the serials are those on the covers and dumps seen.
+**The catalogue.** Eleven cartridges, as in the notes of MAME's software list (after
+[Krae_man's PasoGo page](https://alexjforsyth.wordpress.com/)); a photograph of the whole set shows
+their covers and serials. The back of KS-1010's manual (1996) lists the first ten, developed by GAM
+(株式会社ジー・エー・エム) and sold by Koei, and announces more ("tesuji, joseki, great games"). Prices are
+before tax.
 
 | Kind | Title | Yen | What the list says | Serial |
 |---|---|---|---|---|
@@ -68,17 +70,17 @@ before tax; the serials are those on the covers and dumps seen.
 | 詰碁 | 楽しい詰碁 第2巻 (Tanoshii Tsumego 2) | 7,800 | 150 more, a little harder | KS-1003 |
 | 手筋 | 強くなる手筋 第1巻 (Tsuyoku Naru Tesuji 1) | 7,800 | 100 problems | KS-1010 |
 | 棋譜 | 囲碁名局集 第1巻 (Igo Meikyokushuu 1) | 5,800 | 15 games | KS-1004 |
-| 棋譜 | 94年度三大タイトル挑戦手合集 | 5,800 | 10 games from the 1994 Kisei, Meijin and Honinbo matches | **open** |
-| 棋譜 | 歴代棋聖戦名局集 | 5,800 | 10 games from the Kisei matches | **open** |
-| 棋譜 | 棋界覇王伝・古典編 | 5,800 | 10 classical games, Dosaku to Shusai | **open** |
-| 棋譜 | 棋界覇王伝・現代編 | 5,800 | 10 modern title games | **open** |
+| 棋譜 | 94年度三大タイトル挑戦手合集 | 5,800 | 10 games from the 1994 Kisei, Meijin and Honinbo matches | KS-1005 |
+| 棋譜 | 歴代棋聖戦名局集 | 5,800 | 10 games from the Kisei matches | KS-1006 |
+| 棋譜 | 棋界覇王伝・古典編 | 5,800 | 10 classical games, Dosaku to Shusai | KS-1007 |
+| 棋譜 | 棋界覇王伝・現代編 | 5,800 | 10 modern title games | KS-1008 |
+| 対局 | 手談対局 (Shudan Taikyoku) | ? | not listed; its cover says 日本棋院四級認定, rated 4 kyu by the Nihon Ki-in | KS-1011 |
 
-Four titles without a serial and four serials without a title, KS-1005 to KS-1008: very likely each
-other's, but which is which is not known. None of the four is dumped or in MAME's list. The dumps agree with
-the list where they can: KS-1004 has 15 game files, KS-1010's `TESUJI_2.NEW` is 100 records of 512 bytes.
+KS-1005 to KS-1008 and KS-1011 are not dumped, as far as MAME's list knows. The dumps agree with Koei's
+list where they can: KS-1004 has 15 game files, KS-1010's `TESUJI_2.NEW` is 100 records of 512 bytes.
 
-The covers seen have a colour for the kind, as does the back of the console's box: blue for 対局
-(KS-1001), green for 詰碁 (KS-1002), red for 棋譜 (KS-1004).
+The covers have a colour: blue for KS-1001 and KS-1009, green for the problems (KS-1002, KS-1003,
+KS-1010), red for the game records (KS-1004 to KS-1008), black for KS-1011.
 
 **Denshi Goban and Taikyoku-kun I** look like one program. On the boxes, Taikyoku-kun's game screen has
 Denshi Goban's layout and its title screen the same background and menu frame. Denshi Goban, a board
@@ -87,12 +89,15 @@ for two people, carries 230 KB of pattern files (`PTN*.BIN`, January 1996), has 
 player: 「ただいま考慮中です。」 ("thinking"), 「投了します。」 ("I resign"). **Open**: whether the player itself is
 still in there, and whether it can be made to play.
 
-**Denshi Goban and the SRAM.** The PCB notes in MAME's driver list KS-1009 among the cartridges
-with only a mask ROM. Its program says otherwise: it tests and initialises the SRAM through
-`INT 13h` drive 1 at start-up (`SRAMTEST`, then sector writes) and keeps its game records there;
-without it, it stops on 「棋譜が壊れています。棋譜を初期化中です。」 ("the records are broken;
-initialising them") and never gets further. With it, 「対局の再開・再現」 answers 「記録はありません」
-("no records") as it should. pasogo-emu gives KS-1009 the SRAM.
+**Which cartridges have the SRAM.** MAME's two notes disagree: the driver's lists KS-1001 and KS-1010 with
+SRAM and KS-1009 with only a mask ROM; the software list's, cartridge by cartridge, has it on KS-1001 and
+KS-1009 (a 62256, a 3 V cell and a reset chip) and not on KS-1010. The programs side with the second.
+Denshi Goban tests and initialises the SRAM through `INT 13h` drive 1 at start-up (`SRAMTEST`, then
+sector writes) and keeps its game records there; without it, it stops on
+「棋譜が壊れています。棋譜を初期化中です。」 ("the records are broken; initialising them") and never gets further.
+With it, 「対局の再開・再現」 answers 「記録はありません」 ("no records") as it should. KS-1010's program has
+no `INT 13h` in it, never touched the SRAM in the runs made so far and runs the same without it.
+pasogo-emu still gives it to KS-1010, where it does nothing.
 
 ## Memory
 
@@ -206,5 +211,5 @@ uses the BIOS directly).
   uPD70116's table with no waits, which puts a menu's drawing at about a second.
 - The power switch: how the BIOS sees it (the PMU's inputs) and what happens on power-off;
   nothing seen so far asks the PMU for OFF or SUSPEND.
-- KS-1001 (Taikyoku-kun I), KS-1002 and KS-1003 (Tanoshii Tsumego 1 and 2) and the four
-  titles without a known serial: real dumps.
+- KS-1001 (Taikyoku-kun I), KS-1002 and KS-1003 (Tanoshii Tsumego 1 and 2), KS-1005 to
+  KS-1008 and KS-1011: real dumps.

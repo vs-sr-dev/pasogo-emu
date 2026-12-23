@@ -2,8 +2,8 @@
 
 ## Next
 
-- Play each cartridge through by hand in the window: Tsuyoku Naru Tesuji's score kept in the
-  SRAM after a problem solved (problem 1's answer is accepted, checked headless), a record
+- Play each cartridge through by hand in the window: Tsuyoku Naru Tesuji's problems (problem 1's
+  answer is accepted, checked headless), a record
   replayed in Igo Meikyokushuu, a game recorded and resumed in Denshi Goban.
 - What GPIO2 (index 33 bit 2) drives. (The buzzer's pitch: A#7 by ear from a recording; a
   measurement would settle it.)
