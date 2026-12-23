@@ -7,7 +7,8 @@
  * A zip may hold several cartridges: PageUp / PageDown go through them. The SRAM (on the
  * cartridges that have it) is kept as NAME.sav beside the cartridge (beside the zip for one in
  * a zip); the clock and its CMOS RAM, which live on the console's battery, as pasogo.rtc beside
- * the program, moved on by the time the program was not running.
+ * the program (elsewhere than on Windows, in ~/.local/share/pasogo-emu/ if that folder cannot be
+ * written to), moved on by the time the program was not running.
  *
  * Keys: arrows = the pad; Z or Enter = A (confirm); X, Backspace or Esc = B (cancel);
  * F2 reset (power off and on), P pause, F11 full screen, F12 a screenshot (PNG);
@@ -17,6 +18,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 
 #include <SDL2/SDL.h>
 
@@ -284,13 +288,19 @@ int main(int argc, char **argv)
 		return 1;
 	}
 	char *base = SDL_GetBasePath();
+#ifndef _WIN32
+	if (!base || access(base, W_OK) != 0) {      /* installed system-wide, say */
+		SDL_free(base);
+		base = SDL_GetPrefPath(NULL, "pasogo-emu");
+	}
+#endif
 	snprintf(s_rtc_path, sizeof s_rtc_path, "%spasogo.rtc", base ? base : "");
 	SDL_free(base);
 	rtc_load();
 
 	s_win = SDL_CreateWindow("pasogo-emu", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
 		SCREEN_W * scale, SCREEN_H * scale, SDL_WINDOW_RESIZABLE);
-	s_ren = SDL_CreateRenderer(s_win, -1, SDL_RENDERER_ACCELERATED);
+	s_ren = SDL_CreateRenderer(s_win, -1, 0);    /* accelerated if it can be, else software */
 	SDL_RenderSetLogicalSize(s_ren, SCREEN_W, SCREEN_H);
 	SDL_RenderSetIntegerScale(s_ren, SDL_TRUE);
 	s_tex = SDL_CreateTexture(s_ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, SCREEN_W, SCREEN_H);

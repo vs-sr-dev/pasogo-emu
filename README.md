@@ -31,17 +31,30 @@ needed: the cartridge has it.
 
 ## Release
 
-Windows builds are on the [Releases](https://github.com/vs-sr-dev/pasogo-emu/releases) page.
-`tools/package_release.sh` makes them: `dist/pasogo-emu-<version>-win64.zip` (a clean Release
-build, `pasogo-emu.exe`, `pasogo-cli.exe`, SDL2.dll, the README and the licences).
+Builds are on the [Releases](https://github.com/vs-sr-dev/pasogo-emu/releases) page:
+
+- **Windows** (64-bit): `pasogo-emu-<version>-win64.zip`, SDL2.dll included.
+- **Linux** (x86-64, glibc 2.34 or later): `pasogo-emu-<version>-linux-x86_64.tar.gz`. It uses the
+  system's SDL2: `libsdl2-2.0-0` on Debian and Ubuntu, `SDL2` on Fedora, `sdl2` on Arch.
+
+`tools/package_release.sh` (Windows) and `tools/package_linux.sh` (Linux, WSL included) make them
+in `dist/` from a clean Release build, with `pasogo-emu`, `pasogo-cli`, the README and the licences.
 
 ## Build
 
-MSYS2 MinGW 64-bit with `mingw-w64-x86_64-gcc`, `mingw-w64-x86_64-cmake`,
+Windows: MSYS2 MinGW 64-bit with `mingw-w64-x86_64-gcc`, `mingw-w64-x86_64-cmake`,
 `mingw-w64-x86_64-ninja` and `mingw-w64-x86_64-SDL2`:
 
 ```
 cmake -S . -B build -G Ninja
+cmake --build build
+```
+
+Linux: `build-essential` (or gcc and make), `cmake`, `pkg-config` and `libsdl2-dev` (the names on
+Debian and Ubuntu), then:
+
+```
+cmake -S . -B build
 cmake --build build
 ```
 
@@ -53,7 +66,8 @@ Without SDL2 only the headless runner, `pasogo-cli`, is built.
 the first is loaded, PageUp and PageDown go through the others. `--scale N` sets the window size.
 On the cartridges that have it, the SRAM is kept as `NAME.sav` beside the cartridge, NAME being
 the cartridge file's name (for one in a zip: the file's inside the zip, as `ks-1009.sav`, beside
-the zip). The console's clock and its CMOS RAM are kept as `pasogo.rtc` beside the program.
+the zip). The console's clock and its CMOS RAM are kept as `pasogo.rtc` beside the program; on
+Linux, in `~/.local/share/pasogo-emu/` if the program's folder cannot be written to.
 
 | PasoGo | Keyboard | Controller |
 |---|---|---|

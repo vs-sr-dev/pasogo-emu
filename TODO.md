@@ -20,4 +20,3 @@
 - The keyboard NMIs and the PMU's NMI (the vector fetched from ROM), if anything uses them.
 - Homebrew: a minimal cartridge image (BIOS-less: our own reset code at F000, or KOEI-OS with
   our own `SHELL.SYS` program) to show what else the machine can run.
-- Release packaging, an icon.
