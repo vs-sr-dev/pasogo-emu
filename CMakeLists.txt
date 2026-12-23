@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(pasogoemu VERSION 0.1.1 LANGUAGES C)
+project(pasogoemu VERSION 0.1.2 LANGUAGES C)
 
 set(PSG_VERSION_SUFFIX "-dev" CACHE STRING "Appended to the version number")
 set(PSG_VERSION "${PROJECT_VERSION}${PSG_VERSION_SUFFIX}")

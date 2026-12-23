@@ -18,5 +18,4 @@
 - Text mode on the panel (the BIOS is in it before a program sets the graphics mode; nothing
   is drawn then on the cartridges known).
 - The keyboard NMIs and the PMU's NMI (the vector fetched from ROM), if anything uses them.
-- Homebrew: more games after Brick Snake (`homebrew/snake`), and it built and played by GitHub
-  Actions as a test of the emulator.
+- Homebrew: more games after Brick Snake (`homebrew/snake`).

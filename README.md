@@ -41,9 +41,11 @@ Builds are on the [Releases](https://github.com/vs-sr-dev/pasogo-emu/releases) p
 in `dist/` from a clean Release build, with `pasogo-emu`, `pasogo-cli`, the README and the licences.
 `tools/smoke_test.sh PACKAGE` checks that one starts.
 
-[GitHub Actions](.github/workflows/build.yml) runs the three on every push and pull request (the
+`tools/test_snake.sh PACKAGE` builds Brick Snake (below) and plays it on one.
+
+[GitHub Actions](.github/workflows/build.yml) runs the four on every push and pull request (the
 packages are kept with the run), and on a tag `v<version>` puts the packages in a draft release.
-It has no cartridges to run: before a release, `tools/compare_builds.sh CART...` (WSL) plays yours
+It has none of Koei's cartridges to run: before a release, `tools/compare_builds.sh CART...` (WSL) plays yours
 on the two packages in `dist/` and checks that pictures, memory, cycles and sound are the same.
 
 ## Build
@@ -92,7 +94,8 @@ by ear to a real console), F7 plays a beep to compare.
 ## Homebrew
 
 [Brick Snake](homebrew/snake/) is a small game written for the PasoGo: a whole cartridge, with no code
-of Koei's, so one that can be here. It builds with NASM.
+of Koei's, so one that can be here. It is on the Releases
+page (`brick-snake.ic4`), or builds with NASM.
 
 ## The headless runner
 
