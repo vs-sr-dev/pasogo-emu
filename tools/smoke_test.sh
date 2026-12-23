@@ -14,7 +14,9 @@ trap '[ -z "$PID" ] || kill "$PID" 2>/dev/null || true; wait; rm -rf "$TMP"' EXI
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
 case $PKG in
-*.zip) unzip -q "$PKG" -d "$TMP"; EXE=.exe ;;
+*.zip)     # Windows's own tar reads zips; unzip is not on GitHub's runners
+  "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -xf "$(cygpath -w "$PKG")" -C "$(cygpath -w "$TMP")"
+  EXE=.exe ;;
 *.tar.gz) tar xzf "$PKG" -C "$TMP"; EXE= ;;
 *) fail "not a package: $PKG" ;;
 esac
