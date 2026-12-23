@@ -1,0 +1,97 @@
+# Both packages on every push and pull request, checked to start and kept with the run; on a tag
+# v<version> they also go in a draft release, to be reviewed and published by hand. There are no
+# cartridges here (and never will be): tools/compare_builds.sh runs those, at home.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04          # an old glibc, so that the package runs on older systems too
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Tools
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            ca-certificates git gcc libc6-dev make cmake pkg-config libsdl2-dev xvfb xauth
+      - uses: actions/checkout@v7
+      - name: Build and package
+        run: bash tools/package_linux.sh
+      - name: Does it start?
+        run: SDL_AUDIODRIVER=dummy xvfb-run -a bash tools/smoke_test.sh dist/*.tar.gz
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/*.tar.gz
+          archive: false
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            git curl python
+            mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja mingw-w64-x86_64-pkgconf
+      - name: Line endings as in the repository
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - name: Build and package
+        shell: msys2 {0}
+        run: |
+          git config --global --add safe.directory '*'
+          MINGW=/mingw64 bash tools/package_release.sh
+      - name: Does it start?              # outside MSYS2: with the package's own DLL only
+        shell: bash
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: bash tools/smoke_test.sh dist/*.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/*.zip
+          archive: false
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd dist
+          # fails here if the tag is not CMakeLists.txt's version
+          FILES="pasogo-emu-${TAG#v}-win64.zip pasogo-emu-${TAG#v}-linux-x86_64.tar.gz"
+          { echo "SHA-256:"; sha256sum $FILES | sed -E 's/^(\S+) +(.*)$/- `\2`: `\1`/'; } > ../notes.md
+          cat ../notes.md
+          gh release create "$TAG" $FILES --verify-tag --draft --prerelease \
+            --title "pasogo-emu ${TAG#v} (work in progress)" --notes-file ../notes.md

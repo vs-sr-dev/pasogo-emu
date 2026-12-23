@@ -39,6 +39,12 @@ Builds are on the [Releases](https://github.com/vs-sr-dev/pasogo-emu/releases) p
 
 `tools/package_release.sh` (Windows) and `tools/package_linux.sh` (Linux, WSL included) make them
 in `dist/` from a clean Release build, with `pasogo-emu`, `pasogo-cli`, the README and the licences.
+`tools/smoke_test.sh PACKAGE` checks that one starts.
+
+[GitHub Actions](.github/workflows/build.yml) runs the three on every push and pull request (the
+packages are kept with the run), and on a tag `v<version>` puts the packages in a draft release.
+It has no cartridges to run: before a release, `tools/compare_builds.sh CART...` (WSL) plays yours
+on the two packages in `dist/` and checks that pictures, memory, cycles and sound are the same.
 
 ## Build
 
