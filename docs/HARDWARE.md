@@ -3,7 +3,8 @@
 What pasogo-emu knows about the Koei PasoGo (1996) and where each piece comes from: the
 cartridges' own code (their BIOS, KOEI-OS and programs, read with a disassembler and watched
 running), Vadem's *VG230 General Description* (the register manual of the chip the console is
-built on), and the PCB notes gathered in MAME's `pasogo` driver. Things not settled are marked
+built on), the PCB notes gathered in MAME's `pasogo` driver, and photographs of the boxes for what
+Koei printed on them. Things not settled are marked
 **open**.
 
 ## The console
@@ -17,6 +18,10 @@ built on), and the PCB notes gathered in MAME's `pasogo` driver. Things not sett
 | Input | a d-pad and two buttons (A = ○, confirm; B = ×, cancel), a power switch |
 | Sound | a buzzer on a GPIO pin |
 | Cartridge | a 16-bit mask ROM (4 or 8 Mbit); on some, 32 KB of SRAM with a coin cell |
+
+From the back of its box: パーソナル囲碁コンピュータ「パソ碁」 ("personal Go computer PasoGo"), KH-1003,
+© 1996, 39,800 yen before tax, cartridges sold apart. The LCD is 5.6 inches; six AA cells last about
+20 hours (alkaline); an AC adapter was sold separately.
 
 ## The cartridge
 
@@ -50,6 +55,24 @@ The cartridges seen so far:
 The MAME software list also has KS-1001, KS-1002 and KS-1003; in the Internet Archive set this
 project started from, those three files are copies of KS-1009 and KS-1004 under other names (their
 CRCs are not the list's).
+
+**The catalogue, from the boxes.** Each title has a kind, printed on its cover and title screen, and
+the covers seen have a colour for it. The back of the console's box shows the same three colours.
+
+| Kind | Cover | Titles |
+|---|---|---|
+| 対局 (games against the computer) | blue | KS-1001 対局くん・I (Taikyoku-kun I) |
+| 詰碁 (life-and-death problems) | green | KS-1002 楽しい詰碁 第1巻 (Tanoshii Tsumego 1) |
+| 棋譜 (records of professional games) | red | KS-1004 囲碁名局集 第1巻 (Igo Meikyokushuu 1); 94年度三大タイトル挑戦手合集 (below) |
+| 碁盤 (a board) | not seen | KS-1009 電子碁盤 (Denshi Goban) |
+| 手筋 (tesuji) | not seen | KS-1010 強くなる手筋 第1巻 (Tsuyoku Naru Tesuji 1) |
+
+- **A title on no list we know**: 94年度三大タイトル挑戦手合集 ("the 1994 challenge matches for the three
+  big titles"), on the back of the console's box with a game of the 18th Kisei match. **Open**: its
+  serial (KS-1005 to KS-1008 are unaccounted for) and whether it was sold.
+- Taikyoku-kun I, on that box: the computer plays as 対局くん (6級), 6 kyu. Its game screen has Denshi
+  Goban's layout, and on its cover the title screen has Denshi Goban's background and menu frame.
+- Tanoshii Tsumego 1, on that box: problem 150, with a difficulty in stars and a tally of right answers.
 
 **Denshi Goban and the SRAM.** The PCB notes in MAME's driver list KS-1009 among the cartridges
 with only a mask ROM. Its program says otherwise: it tests and initialises the SRAM through
@@ -170,4 +193,5 @@ uses the BIOS directly).
   uPD70116's table with no waits, which puts a menu's drawing at about a second.
 - The power switch: how the BIOS sees it (the PMU's inputs) and what happens on power-off;
   nothing seen so far asks the PMU for OFF or SUSPEND.
-- KS-1001 (Taikyoku-kun I), KS-1002 and KS-1003 (Tanoshii Tsumego 1 and 2): real dumps.
+- KS-1001 (Taikyoku-kun I), KS-1002 and KS-1003 (Tanoshii Tsumego 1 and 2), and the 1994 title
+  matches: real dumps.
