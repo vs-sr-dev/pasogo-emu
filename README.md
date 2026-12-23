@@ -85,6 +85,11 @@ F2 resets (power off and on), P pauses, F11 is full screen, F12 saves a screensh
 the buzzer a semitone down or up (`--buzzer HZ` sets it; A#7, 3729 Hz, is the default, matched
 by ear to a real console), F7 plays a beep to compare.
 
+## Homebrew
+
+[Brick Snake](homebrew/snake/) is a small game written for the PasoGo: a whole cartridge, with no code
+of Koei's, so one that can be here. It builds with NASM.
+
 ## The headless runner
 
 ```
