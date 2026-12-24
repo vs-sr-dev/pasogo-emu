@@ -15,7 +15,7 @@ of a manual for what Koei printed on them. Things not settled are marked
 | Clock | X1, 32.22 MHz (CPUOSC). The CPU runs at a fraction of it set by the BIOS (below) |
 | RAM | 1 MB of DRAM (two HM514800, 512K x 8, as one 16-bit bank) |
 | Screen | a 320x240 monochrome LCD (blue pixels), 69.9 Hz |
-| Input | a d-pad and two buttons (A = ○, confirm; B = ×, cancel), a power switch |
+| Input | a d-pad and two buttons (A = ○, confirm; B = ×, cancel), a power switch, a contrast wheel (VR1) |
 | Sound | a buzzer on a GPIO pin |
 | Cartridge | a 16-bit mask ROM (4 or 8 Mbit); on some, 32 KB of SRAM with a coin cell. A 44-contact edge connector, 22 a side (CN1); the pinout is **open** |
 
@@ -123,7 +123,8 @@ seconds at the emulated speed (7 to 8 from the button to the beep), whatever the
 to 9 stones, are those Koei's list gives for it. On the boxes, its game screen has the same layout and its
 title screen the same background and menu frame. And its name is on the disk: `SRAM.ORG` (11 February
 1996, seven months before `GO.EXE`), which nothing seems to use, is a developer's SRAM, with a game against
-「対局くん (6級)」, as the box shows the computer player. It loads: thirty saved games, the first
+「対局くん (6級)」, as the box shows the computer player. The computer has Black there, as on the
+box and in a real KS-1001 (on video, it plays first). It loads: thirty saved games, the first
 one won by a 「こうえい たろう」 (Koei Taro). Both beep for 75 ms in a game, and
 only when the computer has played, not for the player's own stone (Taikyoku-kun I on a recording of a
 real console); the problem cartridges beep for 20 ms ([below](#the-buzzer)). **Open**: whether the player is the same as in the cartridge
