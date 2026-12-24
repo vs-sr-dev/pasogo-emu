@@ -222,10 +222,19 @@ oscillator: one pitch. The BIOS's call
 (`INT 15h`, AH=7E: off, on, on for CX ms) has no pitch to give, and none of the three cartridges dumped
 programs the 8254's channel 2 for a tone or touches port 61.
 
-**Measured** on a recording of a real console switched on (James Channel's video,
-[at 16:44](https://youtu.be/MlfJLBbNgvM?t=1003)): **3781 Hz**, give or take 5, steady through the beep, which
-lasts 73 ms (pasogo-emu's: 75). Nothing sounds an octave below. By ear it had been taken for A#7,
-3729 Hz, the nearest note. The second harmonic (7562 Hz) is strong, 7 dB under the first, and the third weak, 34 dB
+**Measured** on a recording of a real console (James Channel's video): **3781 Hz** at power-on
+([16:44](https://youtu.be/MlfJLBbNgvM?t=1003)), steady through the beep; between 3771 and 3803 Hz over the
+eleven clearest beeps of the video, the short ones being the highest. Nothing sounds an octave below. By ear it had been
+taken for A#7, 3729 Hz, the nearest note.
+
+The lengths agree with what the programs ask for:
+
+| Beep | Asked for (CX) | In the video |
+|---|---|---|
+| power-on, all three cartridges; a stone in Denshi Goban | 75 ms | 73 ms at power-on; 75-76 ms for others later on |
+| a stone in Tsuyoku Naru Tesuji (KS-1010) | 20 ms | 19-20 ms, in Tanoshii Tsumego 1 (KS-1002), as at [17:52](https://youtu.be/MlfJLBbNgvM?t=1072) |
+
+The second harmonic (7562 Hz) is strong, 7 dB under the first, and the third weak, 34 dB
 under; how much of that is the buzzer and how much the camera's microphone is not known. pasogo-emu
 plays these three harmonics at these levels, which by ear is the recording's sound (a square wave is not),
 with 1 ms ramps.
