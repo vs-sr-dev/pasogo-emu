@@ -17,7 +17,7 @@ of a manual for what Koei printed on them. Things not settled are marked
 | Screen | a 320x240 monochrome LCD (blue pixels), 69.9 Hz |
 | Input | a d-pad and two buttons (A = ○, confirm; B = ×, cancel), a power switch |
 | Sound | a buzzer on a GPIO pin |
-| Cartridge | a 16-bit mask ROM (4 or 8 Mbit); on some, 32 KB of SRAM with a coin cell |
+| Cartridge | a 16-bit mask ROM (4 or 8 Mbit); on some, 32 KB of SRAM with a coin cell. A 44-contact edge connector, 22 a side (CN1); the pinout is **open** |
 
 From the back of its box: パーソナル囲碁コンピュータ「パソ碁」 ("personal Go computer PasoGo"), KH-1003,
 © 1996, 39,800 yen before tax, cartridges sold apart. The LCD is 5.6 inches; six AA cells last about
@@ -223,6 +223,12 @@ the 8254's channel 2, is not used). A pin that is only on or off makes a buzzer 
 oscillator: one pitch. The BIOS's call
 (`INT 15h`, AH=7E: off, on, on for CX ms) has no pitch to give, and none of the three cartridges dumped
 programs the 8254's channel 2 for a tone or touches port 61.
+
+On the board (PT-GMAIN01D, seen in the teardown of the same video) it is BZ1, a round sealed buzzer
+with its + marked. That, a pin held high giving a tone, and a pitch that drifts a little (below), as one
+divided from the crystal would not, all point to a buzzer with its own oscillator inside. **Open**: whether the
+VG230's speaker output reaches it too; the traces and the two gates (74HC04, MC14071) are on the back of the
+board. If it does, it could switch this tone, not play notes cleanly.
 
 **Measured** on a recording of a real console (James Channel's video): **3781 Hz** at power-on
 ([16:44](https://youtu.be/MlfJLBbNgvM?t=1003)), steady through the beep; between 3771 and 3803 Hz over the
