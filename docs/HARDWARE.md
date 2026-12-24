@@ -117,15 +117,16 @@ How it works (offsets in the `GO.EXE` file, which is at 0x25800 in the ROM):
 
 pasogo-emu turns it on with F3, or `--computer white|black|both` and `--kyu 6-15`: three `MOV AX,ES:[...]`
 of the copy at 0x18006, 0x18016 and 0x18036 become `MOV AX,value`, in memory only. A move takes 6 to 7
-seconds at the emulated speed.
+seconds at the emulated speed (7 to 8 from the button to the beep), whatever the strength.
 
 **It is Taikyoku-kun I's program (KS-1001), or close kin.** The strengths, 6 to 15 kyu, and the handicaps, up
 to 9 stones, are those Koei's list gives for it. On the boxes, its game screen has the same layout and its
 title screen the same background and menu frame. And its name is on the disk: `SRAM.ORG` (11 February
 1996, seven months before `GO.EXE`), which nothing seems to use, is a developer's SRAM, with a game against
 「対局くん (6級)」, as the box shows the computer player. It loads: thirty saved games, the first
-one won by a 「こうえい たろう」 (Koei Taro). Both beep for 75 ms in a game (Taikyoku-kun I on a recording of a real console), where the
-problem cartridges beep for 20 ([below](#the-buzzer)). **Open**: whether the player is the same as in the cartridge
+one won by a 「こうえい たろう」 (Koei Taro). Both beep for 75 ms in a game, and
+only when the computer has played, not for the player's own stone (Taikyoku-kun I on a recording of a
+real console); the problem cartridges beep for 20 ms ([below](#the-buzzer)). **Open**: whether the player is the same as in the cartridge
 sold; only a dump of KS-1001 can tell.
 
 ## Memory
@@ -232,7 +233,7 @@ The lengths agree with what the programs ask for:
 
 | Beep | Asked for (CX) | In the video |
 |---|---|---|
-| power-on, all three cartridges; a stone in Denshi Goban | 75 ms | 73 ms at power-on; 75-76 ms in a game of Taikyoku-kun I (KS-1001), from 19:30 |
+| power-on, all three cartridges; the computer's stone in Denshi Goban | 75 ms | 73 ms at power-on; 75-76 ms in a game of Taikyoku-kun I (KS-1001), from 19:30 |
 | a stone in Tsuyoku Naru Tesuji (KS-1010) | 20 ms | 19-20 ms, in Tanoshii Tsumego 1 (KS-1002), as at [17:52](https://youtu.be/MlfJLBbNgvM?t=1072) |
 
 The second harmonic (7562 Hz) is strong, 7 dB under the first, and the third weak, 34 dB
