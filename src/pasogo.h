@@ -18,7 +18,7 @@
 #define SCREEN_W    320
 #define SCREEN_H    240
 #define AUDIO_HZ    44100
-#define BUZZER_HZ   3729                /* A#7: by ear, from a recording (docs/HARDWARE.md) */
+#define BUZZER_HZ   3781                /* measured on a recording (docs/HARDWARE.md) */
 
 /* the buttons, as bits of pasogo.keys (1: down) */
 enum {

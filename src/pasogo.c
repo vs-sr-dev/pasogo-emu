@@ -246,8 +246,8 @@ void pasogo_rtc_advance(pasogo *p, uint64_t s)
 }
 
 /* ---- time ---- */
-/* the buzzer's tone: a square wave as a band-limited sum (its odd harmonics below half the
- * sample rate, so that none folds back as a note of its own), switched with 1 ms ramps */
+/* the buzzer's tone: its first three harmonics, as loud as in a recording of a real console
+ * (docs/HARDWARE.md), those below half the sample rate; switched with 1 ms ramps */
 static void audio_sample(pasogo *p)
 {
 	/* GPIO3, programmed as an output (index 32 bits 7-6 = 10), drives the buzzer */
@@ -265,9 +265,10 @@ static void audio_sample(pasogo *p)
 	if (p->buzz_level > 0.0f) {
 		p->buzz_phase += (uint32_t)((uint64_t)p->buzzer_hz * 0x100000000ull / AUDIO_HZ);
 		const float ph = (float)p->buzz_phase * (6.2831853f / 4294967296.0f);
+		static const float level[3] = { 1.0f, 0.427f, 0.020f };   /* 0, -7.4, -33.9 dB */
 		float x = 0.0f;
-		for (uint32_t k = 1; k * p->buzzer_hz < AUDIO_HZ / 2; k += 2)
-			x += sinf(ph * (float)k) / (float)k;
+		for (uint32_t k = 1; k <= 3 && k * p->buzzer_hz < AUDIO_HZ / 2; k++)
+			x += level[k - 1] * sinf(ph * (float)k);
 		v = (int16_t)(x * p->buzz_level * 6000.0f);
 	}
 	if (p->audio_n < (int)(sizeof p->audio / sizeof p->audio[0]))

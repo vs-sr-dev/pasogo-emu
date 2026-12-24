@@ -14,7 +14,7 @@
  * Keys: arrows = the pad; Z or Enter = A (confirm); X, Backspace or Esc = B (cancel);
  * F2 reset (power off and on), P pause, F11 full screen, F12 a screenshot (PNG);
  * F3 Denshi Goban's computer player: White, Black, both, nobody (it starts again);
- * F5 / F6 the buzzer a semitone lower / higher, F7 a beep to hear it (its pitch is a guess). */
+ * F5 / F6 the buzzer a semitone lower / higher, F7 a beep to hear it. */
 #include <stdio.h>
 #include <math.h>
 #include <stdlib.h>

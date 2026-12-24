@@ -20,7 +20,7 @@ First session (2026-11-06):
   (a right answer is taken, a wrong one turned down), Igo Meikyokushuu's game records, Denshi
   Goban's board (its records kept in the SRAM across runs).
 - A window with the buzzer, the keyboard and game controllers; the SRAM kept beside the
-  cartridge, the console's clock across runs. The buzzer's pitch is matched by ear to a
+  cartridge, the console's clock across runs. The buzzer's pitch is measured on a
   recording of a real console.
 
 ## Bring your own dumps
@@ -88,8 +88,8 @@ for Black, for both, off again; each time the console starts again (`--computer 
 `--kyu 6` to `15`, 6 being meant as the strongest). [How it was found](docs/HARDWARE.md#the-computer-player-inside-denshi-goban).
 
 F2 resets (power off and on), P pauses, F11 is full screen, F12 saves a screenshot. F5 and F6 move
-the buzzer a semitone down or up (`--buzzer HZ` sets it; A#7, 3729 Hz, is the default, matched
-by ear to a real console), F7 plays a beep to compare.
+the buzzer a semitone down or up (`--buzzer HZ` sets it; 3781 Hz is the default, measured on a
+recording of a real console), F7 plays a beep to compare.
 
 ## Homebrew
 

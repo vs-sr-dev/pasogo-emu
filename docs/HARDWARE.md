@@ -218,13 +218,17 @@ pictures is dithering. The frame rate is MAME's measurement of the real console'
 
 GPIO3 (index 33 bit 3) switches it; nothing else makes sound (the PC speaker path, port 61 and
 the 8254's channel 2, is not used). A pin that is only on or off makes a buzzer with its own
-oscillator: one pitch. At start-up the program sounds it once for about 86 ms (six frames).
+oscillator: one pitch. The BIOS's call
+(`INT 15h`, AH=7E: off, on, on for CX ms) has no pitch to give, and none of the three cartridges dumped
+programs the 8254's channel 2 for a tone or touches port 61.
 
-Its pitch, **by ear**: A#7 (3729 Hz), matched against a recording of a real console starting up
-(compared in the emulator an octave apart; the octave that sounded right is the high one). Not
-measured. pasogo-emu plays it as a square wave limited to the harmonics below half the sample
-rate (a plain square at this pitch folds its high harmonics back as out-of-tune notes) with 1 ms
-ramps.
+**Measured** on a recording of a real console switched on (James Channel's video,
+[at 16:44](https://youtu.be/MlfJLBbNgvM?t=1003)): **3781 Hz**, give or take 5, steady through the beep, which
+lasts 73 ms (pasogo-emu's: 75). Nothing sounds an octave below. By ear it had been taken for A#7,
+3729 Hz, the nearest note. The second harmonic (7562 Hz) is strong, 7 dB under the first, and the third weak, 34 dB
+under; how much of that is the buzzer and how much the camera's microphone is not known. pasogo-emu
+plays these three harmonics at these levels, which by ear is the recording's sound (a square wave is not),
+with 1 ms ramps.
 
 ## KOEI-OS
 
@@ -234,7 +238,7 @@ uses the BIOS directly).
 
 ## Open
 
-- What GPIO2 drives; the buzzer's pitch measured rather than heard.
+- What GPIO2 drives; the buzzer's own waveform.
 - The V30HL's real cycle counts on this bus (DRAM refresh, video fetches): pasogo-emu uses the
   uPD70116's table with no waits, which puts a menu's drawing at about a second.
 - The power switch: how the BIOS sees it (the PMU's inputs) and what happens on power-off;
