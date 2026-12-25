@@ -88,8 +88,8 @@ for Black, for both, off again; each time the console starts again (`--computer 
 `--kyu 6` to `15`, 6 being meant as the strongest). [How it was found](docs/HARDWARE.md#the-computer-player-inside-denshi-goban).
 
 F2 resets (power off and on), P pauses, F11 is full screen, F12 saves a screenshot. F5 and F6 move
-the buzzer a semitone down or up (`--buzzer HZ` sets it; 3781 Hz is the default, measured on a
-recording of a real console), F7 plays a beep to compare.
+the buzzer to the next note down or up (A = 440 Hz), its own pitch being a stop between A#7 and B7
+(`--buzzer HZ` sets any; 3781 Hz is the default, measured on a recording of a real console), F7 plays a beep to compare.
 
 ## Homebrew
 

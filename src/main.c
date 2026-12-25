@@ -14,7 +14,7 @@
  * Keys: arrows = the pad; Z or Enter = A (confirm); X, Backspace or Esc = B (cancel);
  * F2 reset (power off and on), P pause, F11 full screen, F12 a screenshot (PNG);
  * F3 Denshi Goban's computer player: White, Black, both, nobody (it starts again);
- * F5 / F6 the buzzer a semitone lower / higher, F7 a beep to hear it. */
+ * F5 / F6 the buzzer to the next note down / up (A = 440 Hz; its own pitch is a stop too), F7 a beep to hear it. */
 #include <stdio.h>
 #include <math.h>
 #include <stdlib.h>
@@ -121,6 +121,40 @@ static const char *base_name(const char *path)
 	return a ? a + 1 : path;
 }
 
+/* the stops of F5 and F6: the equal-tempered notes at A4 = 440 Hz, to the nearest Hz, and the
+ * buzzer's own pitch among them. Each is worked out from scratch, so that no error adds up */
+#define NOTE_LOW  56            /* G#3, 208 Hz (MIDI's numbers) */
+#define NOTE_HIGH 126           /* F#9, 11840 Hz */
+
+static uint32_t note_hz(int note)
+{
+	return (uint32_t)(440.0 * pow(2.0, (note - 69) / 12.0) + 0.5);
+}
+
+/* the stop next to hz, up (dir > 0) or down; hz itself if there is none */
+static uint32_t buzzer_step(uint32_t hz, int dir)
+{
+	uint32_t best = hz;
+	for (int n = NOTE_LOW; n <= NOTE_HIGH + 1; n++) {
+		const uint32_t f = n <= NOTE_HIGH ? note_hz(n) : BUZZER_HZ;
+		if (dir > 0 ? f > hz && (best == hz || f < best) : f < hz && (best == hz || f > best))
+			best = f;
+	}
+	return best;
+}
+
+/* ", A7" if hz is a note's, else "" */
+static const char *note_name(uint32_t hz)
+{
+	static const char *const names[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+	static char s[8];
+	s[0] = 0;
+	for (int n = NOTE_LOW; n <= NOTE_HIGH; n++)
+		if (note_hz(n) == hz)
+			snprintf(s, sizeof s, ", %s%d", names[n % 12], n / 12 - 1);
+	return s;
+}
+
 static void set_title(const char *extra)
 {
 	char t[1600], x[500], y[400];
@@ -130,7 +164,8 @@ static void set_title(const char *extra)
 		extra = y;
 	}
 	if (s_p.buzzer_hz != BUZZER_HZ) {
-		snprintf(x, sizeof x, "%s [buzzer %u Hz]", extra, (unsigned)s_p.buzzer_hz);
+		snprintf(x, sizeof x, "%s [buzzer %u Hz%s]", extra, (unsigned)s_p.buzzer_hz,
+			note_name(s_p.buzzer_hz));
 		extra = x;
 	}
 	if (!s_loaded)
@@ -379,16 +414,13 @@ int main(int argc, char **argv)
 					}
 					break;
 				case SDLK_F5:
-				case SDLK_F6: {
-					double hz = s_p.buzzer_hz ? s_p.buzzer_hz : BUZZER_HZ;
-					hz *= pow(2.0, (e.key.keysym.sym == SDLK_F6 ? 1 : -1) / 12.0);
-					if (hz >= 200 && hz <= 12000)
-						s_p.buzzer_hz = (uint32_t)(hz + 0.5);
+				case SDLK_F6:
+					s_p.buzzer_hz = buzzer_step(s_p.buzzer_hz ? s_p.buzzer_hz : BUZZER_HZ,
+						e.key.keysym.sym == SDLK_F6 ? 1 : -1);
 					s_p.test_beep = AUDIO_HZ * 7 / 100;
-					printf("buzzer: %u Hz\n", (unsigned)s_p.buzzer_hz);
+					printf("buzzer: %u Hz%s\n", (unsigned)s_p.buzzer_hz, note_name(s_p.buzzer_hz));
 					set_title(paused ? " (paused)" : "");
 					break;
-				}
 				case SDLK_F7:
 					s_p.test_beep = AUDIO_HZ * 7 / 100;   /* the BIOS's start-up beep: 70 ms */
 					break;
